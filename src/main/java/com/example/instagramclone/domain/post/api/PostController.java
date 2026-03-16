@@ -50,7 +50,7 @@ public class PostController {
         // 파라미터 검증 및 Pageable 생성 (관심사 분리)
         Pageable pageable = PageableUtil.createSafePageableDesc(page, size, "id");
 
-        FeedResponse<PostResponse> response = postService.getFeed(pageable);
+        FeedResponse<PostResponse> response = postService.getFeed(pageable, loginUser.id());
 
         return ResponseEntity.ok(ApiResponse.success(response));
     }

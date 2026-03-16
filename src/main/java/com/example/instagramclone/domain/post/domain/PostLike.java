@@ -7,10 +7,11 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+
 /**
  * 게시물 좋아요 연결 엔티티 (Member - Post N:M).
  *
- * [Day 12 Step 1] 
+ * [Day 12 Step 1]
  * - (member_id, post_id) 쌍의 유일 제약 또는 복합키 적용
  * - 단방향 @ManyToOne만 사용 (양방향 연관관계 미사용)
  */
@@ -18,10 +19,10 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(uniqueConstraints = {
-    @UniqueConstraint(
-        name = "uk_post_like_member_post",
-        columnNames = {"member_id", "post_id"}
-    )
+        @UniqueConstraint(
+                name = "uk_post_like_member_post",
+                columnNames = {"member_id", "post_id"}
+        )
 })
 public class PostLike extends BaseEntity {
 

@@ -26,12 +26,27 @@ public class Post extends BaseEntity {
     @JoinColumn(name = "member_id", nullable = false)
     private Member writer;
 
+    /**
+     * 비정규화: 피드/프로필 조회 시 post_like COUNT(*) 대신 이 값 사용.
+     * 토글 시 +1/-1 갱신. (동시 폭주 시 lost update 가능 → 나중에 락으로 보완)
+     */
+    @Column(nullable = false)
+    private long likeCount = 0;
 
 
     @Builder
     public Post(String content, Member writer) {
         this.content = content;
         this.writer = writer;
+    }
+
+    /**
+     * 좋아요 추가 시 +1, 취소 시 -1.
+     * 취소 후 음수 방지(비정규화/실패 시나리오에서 최소 0 유지).
+     */
+    public void changeLikeCountBy(int delta) {
+        // 튜터의 팁: 에러가 나서 -1이 계속 호출되더라도 0 밑으로 떨어지지 않게 방어!
+        this.likeCount = Math.max(0, this.likeCount + delta);
     }
 
 

@@ -45,12 +45,12 @@ public interface PostMapper {
      * likeStatus·commentCount 같은 고정값도 있어 default 메서드로 직접 조립합니다.
      * toImageResponses()를 재사용하여 이미지 리스트 변환도 위임합니다.
      */
-    default PostResponse toResponse(Post post, List<PostImage> images) {
-        
+    default PostResponse toResponse(Post post, List<PostImage> images, boolean isLiked) {
+
         if (post == null) {
             return null;
         }
-        
+
         return new PostResponse(
                 post.getId(),
                 post.getContent(),
@@ -58,7 +58,7 @@ public interface PostMapper {
                 post.getWriter().getProfileImageUrl(),
                 toImageResponses(images),
                 post.getCreatedAt(),
-                LikeStatusResponse.empty(), // [Day 12 Step 4] 로그인 회원 기준 liked, likeCount 조회 후 전달
+                new LikeStatusResponse(isLiked, post.getLikeCount()), // [Day 12 Step 4] 로그인 회원 기준 liked, likeCount 조회 후 전달
                 0
         );
     }
@@ -83,7 +83,7 @@ public interface PostMapper {
                 post.getId(),
                 thumbnailUrl,
                 multipleImages,
-                0,
+                post.getLikeCount(),
                 0
         );
     }

@@ -1,8 +1,12 @@
 package com.example.instagramclone.domain.member.domain;
 
 import com.example.instagramclone.core.common.BaseEntity;
+import com.example.instagramclone.domain.post.domain.PostLike;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "users")

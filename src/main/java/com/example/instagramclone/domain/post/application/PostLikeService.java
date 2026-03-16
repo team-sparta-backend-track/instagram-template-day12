@@ -1,7 +1,12 @@
 package com.example.instagramclone.domain.post.application;
 
+import com.example.instagramclone.core.exception.PostErrorCode;
+import com.example.instagramclone.core.exception.PostException;
 import com.example.instagramclone.domain.member.application.MemberService;
+import com.example.instagramclone.domain.member.domain.Member;
 import com.example.instagramclone.domain.post.api.LikeStatusResponse;
+import com.example.instagramclone.domain.post.domain.Post;
+import com.example.instagramclone.domain.post.domain.PostLike;
 import com.example.instagramclone.domain.post.domain.PostLikeRepository;
 import com.example.instagramclone.domain.post.domain.PostRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +39,30 @@ public class PostLikeService {
      */
     @Transactional
     public LikeStatusResponse toggleLike(Long loginMemberId, Long postId) {
-        // TODO [Day 12 Step 2]: 위 주석대로 토글 로직 구현 후 LikeStatusResponse(liked, likeCount) 반환
-        return LikeStatusResponse.empty();
+
+        // 게시물이 존재하는지 체크
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new PostException(PostErrorCode.POST_NOT_FOUND));
+
+        // 회원 프록시 객체가 필요함
+        Member member = memberService.getReferenceById(loginMemberId);
+
+        // 이미 좋아요를 눌렀는지 확인
+        boolean alreadyLiked = postLikeRepository.existsByMemberAndPost(member, post);
+
+        // 좋아요를 이미 누른경우 -> 좋아요 취소
+        if (alreadyLiked) {
+            postLikeRepository.deleteByMemberAndPost(member, post);
+//            long count = postLikeRepository.countByPost(post);
+            post.changeLikeCountBy(-1);
+            return new LikeStatusResponse(false, post.getLikeCount());
+        }
+
+        // 좋아요 생성
+        postLikeRepository.save(PostLike.create(member, post));
+//        long count = postLikeRepository.countByPost(post);
+        post.changeLikeCountBy(1);
+        return new LikeStatusResponse(true, post.getLikeCount());
+
     }
 }
